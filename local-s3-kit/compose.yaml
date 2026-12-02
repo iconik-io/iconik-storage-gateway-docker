@@ -1,0 +1,57 @@
+# The Local S3 test kit: a standalone ISG Pro with a FILE storage and Local S3 storages.
+# See README.md in this directory. Configure it in .env (a copy of .env.example), then:
+#
+#   docker compose build
+#   docker compose run --rm setup
+#   docker compose up -d isg
+name: iconik-isg-local-s3
+
+x-image: &image
+  build:
+    context: ..
+    args:
+      UBUNTU_RELEASE: ${UBUNTU_RELEASE:-noble}
+      REPO_BASE: ${REPO_BASE:-https://packages.iconik.io/dev/deb/ubuntu}
+      ISG_VERSION: ${ISG_VERSION:-}
+  image: iconik-isg-local-s3:latest
+  init: true
+  # a Local S3 server on this host is reachable as host.docker.internal
+  extra_hosts:
+    - host.docker.internal:host-gateway
+
+services:
+  # The gateway. It waits for the configuration of the setup, and starts with it.
+  isg:
+    <<: *image
+    command: isg
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      ISG_WAIT_FOR_CONFIG: "1"
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+    volumes:
+      - ./config:/config
+      - ./certs:/certs:ro
+      - ./data:/var/iconik/iconik_storage_gateway/data
+      - ./logs:/var/log/iconik/iconik_storage_gateway
+      - ${FILE_STORAGE_PATH:-./storage}:/storage
+
+  # The setup, run it with: docker compose run --rm setup [command], see --help
+  setup:
+    <<: *image
+    profiles: [setup]
+    entrypoint: [docker-entrypoint.sh, setup]
+    command: []
+    # The answers, straight from .env: variables of the shell (e.g. an ICONIK_APP_ID of other
+    # tools) don't override them, as they would with ${...}.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+    volumes:
+      - ./config:/config
+      - ./certs:/certs:ro
+      - ${FILE_STORAGE_PATH:-./storage}:/storage

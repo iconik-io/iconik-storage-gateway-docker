@@ -1,7 +1,5 @@
 # This docker-compose file contains an example on how to build and run an ISG
 
-version: '2.4'
-
 services:
   isg:
     environment:

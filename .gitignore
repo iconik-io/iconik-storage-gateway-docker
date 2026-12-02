@@ -1,0 +1,13 @@
+packages/*.deb
+isg_local_data/
+my_isg_config/
+.idea/
+
+# what the Local S3 test kit writes
+local-s3-kit/.env
+local-s3-kit/config/
+local-s3-kit/data/
+local-s3-kit/logs/
+local-s3-kit/storage/
+local-s3-kit/certs/*
+!local-s3-kit/certs/README.md

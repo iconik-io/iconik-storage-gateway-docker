@@ -1,6 +1,22 @@
+# Local S3 test kit
+
+[local-s3-kit/](local-s3-kit/README.md) runs a standalone ISG Pro with a FILE storage and Local S3
+storages, to test S3-compatible servers with iconik. It sets up everything in iconik for you.
+
 # Usage examples
 Build the image first:
 `$ docker build -t docker_isg:latest .`
+
+The image is based on Ubuntu 24.04 (noble). Build arguments:
+
+| Argument | Default | |
+| --- | --- | --- |
+| `UBUNTU_RELEASE` | `noble` | the Ubuntu release, e.g. `jammy` |
+| `REPO_BASE` | `https://packages.iconik.io/deb/ubuntu` | the apt repository of the ISG package |
+| `ISG_VERSION` | the latest | the version of the ISG package, e.g. `4.1.9-24noble` |
+
+A `.deb` put into [packages/](packages/README.md) is installed instead of the package of the
+repository.
 
 Example on how to run the image:
 ```
@@ -26,6 +42,13 @@ docker run -it \
 `/home/my_user/isg_local_data` - custom preferred location on host
 for the ISG local database. It is important to mount it as an external
 volume in order to make local database persistent.
+
+ISG runs as root, unless `PUID` and `PGID` are set: then it runs as the `iconik` user with these
+ids, e.g. those of the owner of the mounted storage.
+
+ISG releases after 4.1.9 can read their secrets from the environment instead of the command
+line: leave `AUTH_TOKEN` empty and pass `ISG_SECRET_AUTH_TOKEN`, then the token doesn't show up in
+the process list.
 
 
 # docker-compose
